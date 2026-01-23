@@ -32,6 +32,9 @@ struct ABC : Module {
 
     dsp::TBiquadFilter<float_4> dcBlockFilter[2];
     bool dcBlockEnabled = true;
+    bool normalizeAtoD = false;
+    bool normalizeBtoE = false;
+    bool normalizeCtoF = false;
 
     ABC() {
         config(PARAMS_LEN, INPUTS_LEN, OUTPUTS_LEN, LIGHTS_LEN);
@@ -69,9 +72,10 @@ struct ABC : Module {
                                     inputs[B_INPUT].getVoltage() * params[B_PARAM].getValue(),
                                     inputs[C_INPUT].getVoltage() * params[C_PARAM].getValue(), 0.f);
 
-        float_4 defInputs = float_4(inputs[D_INPUT].getVoltage() * params[D_PARAM].getValue(),
-                                    inputs[E_INPUT].getVoltage() * params[E_PARAM].getValue(),
-                                    inputs[F_INPUT].getVoltage() * params[F_PARAM].getValue(), 0.f);
+        float_4 defInputs = float_4(
+            inputs[D_INPUT].getNormalVoltage(normalizeAtoD * inputs[A_INPUT].getVoltage()) * params[D_PARAM].getValue(),
+            inputs[E_INPUT].getNormalVoltage(normalizeBtoE * inputs[B_INPUT].getVoltage()) * params[E_PARAM].getValue(),
+            inputs[F_INPUT].getNormalVoltage(normalizeCtoF * inputs[C_INPUT].getVoltage()) * params[F_PARAM].getValue(), 0.f);
 
         if (dcBlockEnabled) {
             abcInputs = dcBlockFilter[0].process(abcInputs);
@@ -92,6 +96,9 @@ struct ABC : Module {
     json_t *dataToJson() override {
         json_t *rootJ = json_object();
         json_object_set_new(rootJ, "dcBlockEnabled", json_boolean(dcBlockEnabled));
+        json_object_set_new(rootJ, "normalizeAtoD", json_boolean(normalizeAtoD));
+        json_object_set_new(rootJ, "normalizeBtoE", json_boolean(normalizeBtoE));
+        json_object_set_new(rootJ, "normalizeCtoF", json_boolean(normalizeCtoF));
         return rootJ;
     }
 
@@ -99,6 +106,21 @@ struct ABC : Module {
         json_t *dcBlockEnabledJ = json_object_get(rootJ, "dcBlockEnabled");
         if (dcBlockEnabledJ) {
             dcBlockEnabled = json_is_true(dcBlockEnabledJ);
+        }
+
+        json_t *normalizeInputsJ = json_object_get(rootJ, "normalizeAtoD");
+        if (normalizeInputsJ) {
+            normalizeAtoD = json_is_true(normalizeInputsJ);
+        }
+
+        json_t *normalizeBtoEJ = json_object_get(rootJ, "normalizeBtoE");
+        if (normalizeBtoEJ) {
+            normalizeBtoE = json_is_true(normalizeBtoEJ);
+        }
+
+        json_t *normalizeCtoFJ = json_object_get(rootJ, "normalizeCtoF");
+        if (normalizeCtoFJ) {
+            normalizeCtoF = json_is_true(normalizeCtoFJ);
         }
     }
 };
@@ -134,8 +156,11 @@ struct ABCWidget : ModuleWidget {
         assert(abcModule);
 
         menu->addChild(new MenuSeparator());
-
+        menu->addChild(createMenuLabel("Jumper Options"));
         menu->addChild(createBoolPtrMenuItem("DC Block", "", &abcModule->dcBlockEnabled));
+        menu->addChild(createBoolPtrMenuItem("Normalize A to D", "", &abcModule->normalizeAtoD));
+        menu->addChild(createBoolPtrMenuItem("Normalize B to E", "", &abcModule->normalizeBtoE));
+        menu->addChild(createBoolPtrMenuItem("Normalize C to F", "", &abcModule->normalizeCtoF));
     }
 };
 
