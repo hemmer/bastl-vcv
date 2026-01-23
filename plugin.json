@@ -1,7 +1,7 @@
 {
   "slug": "Bastl",
   "name": "Bastl",
-  "version": "2.0.0",
+  "version": "2.1.0",
   "license": "GPL-3.0-only",
   "brand": "Bastl",
   "author": "Stefano Manconi, Ewan Hemingway, Bastl collaborators",
@@ -24,6 +24,17 @@
         "Hardware clone",
         "Random",
         "Sequencer"
+      ]
+    },
+    {
+      "slug": "ABC",
+      "name": "ABC",
+      "description": "Simple Six Channel Signal Mixer",
+      "manualUrl": "https://bastl-instruments.com/eurorack/modules/abc",
+      "modularGridUrl": "https://modulargrid.net/e/bastl-instruments-abc-black",
+      "tags": [
+        "Hardware clone",
+        "Mixer"
       ]
     }
   ]
